@@ -1,9 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Card from "../../components/card";
+import Carousel from "../../components/carousel";
 
 export default function Index() {
   return (
     <View style={styles.container}>
-      <Text>Edit src/app/(tabs)/index.js to edit this screen.</Text>
+      <Card/>
+      <Carousel/>
     </View>
   );
 }
@@ -11,6 +14,7 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginTop: 100, //A enlever plus tard pitié -> TODO
     alignItems: "center",
     justifyContent: "center",
   },
