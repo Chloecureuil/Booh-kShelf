@@ -19,5 +19,5 @@ export async function getBookDetails(slug) {
 export async function getCategories() {
   const response = await fetch(`${BASE_URL}/rankings/index.json`);
   const data = await response.json();
-  return data.categories;
+  return data.categories.toLowerCase();
 }
