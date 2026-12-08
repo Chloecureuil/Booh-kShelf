@@ -4,9 +4,10 @@ export function getBookCover(slug) {
   return `https://openbookrank.com/covers/${slug}-m.webp`;
 }
 
-export async function getBooks(category = "fantasy") {
+export async function getBooks(category="Fantasy") {
   const response = await fetch(`${BASE_URL}/rankings/${category}.json`);
   const data = await response.json();
+  //console.log("Book:",data);
   return data.items;
 }
 
@@ -19,5 +20,6 @@ export async function getBookDetails(slug) {
 export async function getCategories() {
   const response = await fetch(`${BASE_URL}/rankings/index.json`);
   const data = await response.json();
-  return data.categories;
+  console.log("Categories data:", data.categories.map((cat) => cat.name));
+  return data.categories.map((cat) => cat.name);
 }
