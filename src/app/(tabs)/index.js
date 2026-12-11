@@ -2,7 +2,6 @@ import {
   StyleSheet,
   View
 } from "react-native";
-import Card from "../../components/card";
 import Carousel from "../../components/carousel";
 
 
@@ -19,7 +18,6 @@ export default function Index() {
 
   return (
     <View>
-      <Card />
       <Carousel />
     </View>
   );

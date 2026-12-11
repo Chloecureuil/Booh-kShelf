@@ -1,46 +1,115 @@
-import { router } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { getCategories } from "../services/api";
 
-export default function Filter() {
-  const [selected, setSelected] = useState([]);
-  const [bonType, setBonType] = useState(true);
+export default function Filter({ onSelect }) {
+  const [categories, setCategories] = useState([]);
+  const [chosenCategory, setChosenCategory] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const visibles = bonType
-    ? list.filter((p) => selected.includes(p.id))
-    : list;
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const categoriesData = await getCategories();
+        setCategories(categoriesData);
+        if (categoriesData.length > 0) {
+          const firstCategory = categoriesData[0];
+          setChosenCategory(firstCategory);
+          onSelect(firstCategory);
+        }
+      } catch (loadError) {
+        console.error("Erreur lors du chargement des catégories :", loadError);
+        setError("Impossible de charger les catégories.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadCategories();
+  }, [onSelect]);
+
+  function choisirCategorie(category) {
+    setChosenCategory(category);
+    onSelect(category);
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.status}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.status}>
+        <Text>{error}</Text>
+      </View>
+    );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <View style={styles.status}>
+        <Text>Aucune catégorie disponible.</Text>
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.filter} />
-      <Pressable onPress={() => router.back()}>
-        <Text> Back to home </Text>
-      </Pressable>
-    </SafeAreaView>
+    <View style={styles.container}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categories}
+      >
+        {categories.map((category) => (
+          <Pressable
+            key={category.slug}
+            onPress={() => choisirCategorie(category)}
+            style={[
+              styles.category,
+              chosenCategory?.slug === category.slug && styles.categorySelected,
+            ]}
+          >
+            <Text>{category.name}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    width: "100%",
   },
-  filter: {
-    backgroundColor : "grey",
-    borderRadius: 12,
-    borderColor: "black",
+  status: {
+    alignItems: "center",
+    padding: 8,
   },
-  title: {
-    //flex: 1,
-    fontSize : "bold",
-    color : "black",
-    fontSize: 18,
-    fontWeight: "bold",
+  categories: {
+    alignItems: "center",
+    paddingHorizontal: 8,
   },
-  subtitle: {
-    fontSize: 14,
-    fontStyle: "italic",
-    color: "grey",
-    alignItems: 'center',
-  }
+  category: {
+    margin: 4,
+    flexShrink: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: "#eeeeee",
+  },
+  categorySelected: {
+    backgroundColor: "#cccccc",
+  },
 });
