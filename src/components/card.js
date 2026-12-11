@@ -2,7 +2,7 @@ import { getBookCover } from "@/services/api";
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-export default function Card({ title, slug }) {
+export default function Card({ title, slug, author }) {
   return (
     <Pressable
       style={styles.card}
@@ -17,6 +17,8 @@ export default function Card({ title, slug }) {
           />
         )}
         <Text style={styles.title}>{title}</Text>
+        <Text style={styles.author}>{author}</Text>
+
       </View>
     </Pressable>
   );
@@ -52,4 +54,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 8,
   },
+  author: {
+    color: "grey",
+    fontSize: 13,
+    textAlign: "center",
+    marginTop: 5,
+  }
 });

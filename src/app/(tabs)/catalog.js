@@ -4,7 +4,7 @@ import Card from "../../components/card";
 import Filter from "../../components/filter";
 import { getBooks } from "../../services/api";
 
-export default function Index() {
+export default function Catalog() {
   const [livres, setLivres] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -26,19 +26,18 @@ export default function Index() {
 
   return (
     <View style={styles.container}>
-      <Text>Catalogue</Text>
       <Filter onSelect={choisirCategorie} />
       {error && <Text>{error}</Text>}
       <FlatList
         data={livres}
         keyExtractor={(item) => item.slug}
         numColumns={3}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={styles.bookList}
         ListEmptyComponent={
           loading ? <ActivityIndicator /> : <Text>Aucun livre trouve.</Text>
         }
         renderItem={({ item }) => (
-          <Card title={item.title} slug={item.slug} />
+          <Card title={item.title} slug={item.slug} author={item.author} />
         )}
       />
     </View>
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  list: {
+  bookList: {
     paddingHorizontal: 8,
   },
 });

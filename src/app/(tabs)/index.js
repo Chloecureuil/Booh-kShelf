@@ -27,43 +27,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  list: { padding: 0, margin: 10 },
-  categories: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    gap: 8,
-  },
-  categoryButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: "#eeeeee",
-  },
-  selectedCategory: {
-    backgroundColor: "#333333",
-  },
-  categoryText: {
-    color: "#333333",
-  },
-  selectedCategoryText: {
-    color: "#ffffff",
-  },
-  cell: {
-    flex: 1,
-    padding: 0, 
-    margin: 0,
-    marginHorizontal: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bookInfo: {
-    alignItems: "center",
-  },
   title: {
     fontWeight: "bold",
-    textAlign: "center",
-  },
-  author: {
     textAlign: "center",
   },
 });

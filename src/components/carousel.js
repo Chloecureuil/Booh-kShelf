@@ -25,8 +25,8 @@ export default function Carousel() {
 
   
   return (
-    <SafeAreaView style={[styles.carousel, styles.container]} >
-      <ScrollView
+    <SafeAreaView style={styles.container} >
+      <ScrollView style={styles.carousel}
         ref={trackRef}
         horizontal
         pagingEnabled // Colle les cards
