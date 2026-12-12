@@ -1,22 +1,30 @@
 import { Stack } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Image, View } from "react-native";
+import COLORS from "@/constants/colors";
 
 export default function Layout() {
   return (
-    <Stack style={styles.container}>
-      <Stack.Screen name="(tabs)" style={styles.title} options={{ headerShown: true, title:"Booh'kShelf" }} />
+    <Stack
+     screenOptions={{headerStyle:{backgroundColor:COLORS.layout}, headerTitleAlign:"center"}}>
+      <Stack.Screen name="(tabs)"
+      options={{
+        headerShown: true,
+        headerShadowVisible: false,
+        headerTitle:()=>(
+            <Image
+            source={require("../../assets/images/logo_booh.png")}
+            style={styles.logo}
+          />
+        )
+    }}
+    />
     </Stack>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems:"center"
-  },
-  title: {
-    justifyContent: "center",
-
+  logo: {
+    width: 100,
+    height: 50,
   }
 });
