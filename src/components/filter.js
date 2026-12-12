@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { getCategories } from "../services/api";
+import COLORS from "@/constants/colors";
 
 export default function Filter({ onSelect }) {
   const [categories, setCategories] = useState([]);
@@ -92,6 +93,7 @@ export default function Filter({ onSelect }) {
 const styles = StyleSheet.create({
   container: {
     width: "100%",
+    paddingTop:5
   },
   status: {
     alignItems: "center",
@@ -107,9 +109,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: "#eeeeee",
+    backgroundColor: COLORS.secondary,
   },
   categorySelected: {
-    backgroundColor: "#cccccc",
+  backgroundColor: "#cccccc",
   },
 });

@@ -2,10 +2,9 @@ import { useCallback, useState,useEffect } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import Card from "../../components/card";
 import Filter from "../../components/filter";
+import SearchBar from "../../components/search_bar";
 import { getBooks } from "../../services/api";
 import COLORS from "../../constants/colors";
-import SearchBar from "../../components/search_bar";
-
 
 function normalize(text) {
   return (text || "")
@@ -20,37 +19,31 @@ export default function Catalog() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [livres, setLivres] = useState([]);
-  
-    const choisirCategorie = useCallback(async (category) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const booksData = await getBooks(category.slug);
-      setLivres(booksData);
-    } catch (loadError) {
-      console.error("Erreur lors du chargement des livres :", loadError);
-      setLivres([]);
-      setError("Impossible de charger cette catégorie.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  useEffect(() => {
-    async function loadBooks() {
+  const loadCategoryBooks = useCallback(async (slug) => {
       try {
-        const data = await getBooks("fantasy");
-        setBooks(data);
-      } catch (e) {
-        console.log(e);
-        setError(true);
+        setLoading(true);
+        setError("");
+        const booksData = await getBooks(slug);
+        setBooks(Array.isArray(booksData) ? booksData : []);
+      } catch (loadError) {
+        console.error("Erreur lors du chargement des livres :", loadError);
+        setBooks([]);
+        setError("Impossible de charger les livres.");
       } finally {
         setLoading(false);
       }
-    }
-    loadBooks();
   }, []);
+
+  const choisirCategorie = useCallback(
+    (category) => {
+      if (!category.slug) return;
+      loadCategoryBooks(category.slug);
+  }, [loadCategoryBooks]);
+
+  useEffect(() => {
+    loadCategoryBooks("fantasy");
+  }, [loadCategoryBooks]);
 
   const query = normalize(search);
   const visibleBooks = query
@@ -65,8 +58,8 @@ export default function Catalog() {
     <View style={styles.container}>
       <View style={styles.header}>
         <SearchBar value={search} onChangeText={setSearch} />
+        <Filter onSelect={choisirCategorie} />
       </View>
-
       {loading ? (
         <ActivityIndicator
           size="large"
@@ -78,31 +71,16 @@ export default function Catalog() {
       ) : (
         <FlatList
           data={visibleBooks}
-          keyExtractor={(item) => item.slug}
-          contentContainerStyle={styles.list}
+          keyExtractor={(item) => String(item.slug)}
+          numColumns={3}
+          contentContainerStyle={styles.bookList}
           ListEmptyComponent={
             <Text style={styles.infoText}>No books found.</Text>
           }
           renderItem={({ item }) => (
-            <Text style={styles.item}>
-              {item.title} - {item.author}
-            </Text>
+            <Card title={item.title} slug={item.slug} author={item.author} />
           )}
         />
- <Filter onSelect={choisirCategorie} />
-      {error && <Text>{error}</Text>}
-      <FlatList
-        data={livres}
-        keyExtractor={(item) => item.slug}
-        numColumns={3}
-        contentContainerStyle={styles.bookList}
-        ListEmptyComponent={
-          loading ? <ActivityIndicator /> : <Text>Aucun livre trouve.</Text>
-        }
-        renderItem={({ item }) => (
-          <Card title={item.title} slug={item.slug} author={item.author} />
-        )}
-      />
       )}
     </View>
   );
@@ -111,14 +89,15 @@ export default function Catalog() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: COLORS.background,
   },
   bookList: {
     paddingHorizontal: 8,
-    backgroundColor: COLORS.background,
   },
   header: {
     backgroundColor: COLORS.primary,
     padding: 16,
+    paddingBottom:6,
     borderBottomWidth: 1.5,
     borderBottomColor: COLORS.dark,
   },
@@ -131,12 +110,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginTop: 24,
   },
-  list: {
-    padding: 16,
-    gap: 10,
-  },
   item: {
     fontSize: 15,
-    color: COLORS.dark,
+    // color: COLORS.dark,
+    color: "red",
   },
 });
