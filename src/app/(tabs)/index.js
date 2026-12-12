@@ -1,9 +1,24 @@
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  View
+} from "react-native";
+import Carousel from "../../components/carousel";
+
+
+const API_URL = "https://openbookrank.com/en/open-data";
+const API_TEST = "https://openbookrank.com/api/v1";
 
 export default function Index() {
+
+  // const [visibles, setVisibles] = useState(null);
+  // const [rightCategory, setRightCategory] = useState(true);
+  //const filtre = rightCategory
+  //  ? visibles.filter((livre) => rightCategory.includes(livre.slug))
+  //  : visibles;
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/(tabs)/index.js to edit this screen.</Text>
+    <View>
+      <Carousel />
     </View>
   );
 }
@@ -11,7 +26,9 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+  },
+  title: {
+    fontWeight: "bold",
+    textAlign: "center",
   },
 });
