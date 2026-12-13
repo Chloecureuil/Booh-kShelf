@@ -1,4 +1,5 @@
-import { useCallback, useState,useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import Card from "../../components/card";
 import Filter from "../../components/filter";
@@ -19,6 +20,8 @@ export default function Catalog() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [inLibrary, setLibrary] = useState([]);
+  const [read, setRead] = useState([]);
 
   const loadCategoryBooks = useCallback(async (slug) => {
       try {
@@ -44,7 +47,6 @@ export default function Catalog() {
   useEffect(() => {
     loadCategoryBooks("fantasy");
   }, [loadCategoryBooks]);
-
   const query = normalize(search);
   const visibleBooks = query
     ? books.filter(
@@ -53,6 +55,73 @@ export default function Catalog() {
           normalize(book.author).includes(query),
       )
     : books.slice(0, 50);
+
+  //Put the books in the Already read/ Not read
+  useEffect(() => {
+    async function loadRead() {
+      try {
+        const saved = await AsyncStorage.getItem("read");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setRead(parsed);
+        }
+      } catch (error) {
+        console.error("Erreur lors du chargement de read");
+      }
+    }
+    loadRead();
+  }, []);
+
+  const onRead = useCallback(
+    async (slugBook) => {
+      if (!slugBook) return;
+      const updatedRead = read.includes(slugBook)
+        ? read.filter((slug) => slug !== slugBook)
+        : [...read, slugBook];
+      setRead(updatedRead);
+
+      try {
+        await AsyncStorage.setItem('read', JSON.stringify(updatedRead));
+      } catch (error) {
+        console.error("Erreur lors de la sauvegarde de read");
+      }
+    },
+    [read]
+  )
+
+  //Put the books in the library
+  useEffect(() => {
+    async function loadLibrary() {
+      try {
+        const saved = await AsyncStorage.getItem("inLibrary");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setLibrary(parsed);
+        }
+      } catch (error) {
+        console.error("Erreur lors du chargement de la libraie");
+      }
+    }
+    loadLibrary();
+  }, []);
+
+  const onLibrary = useCallback(
+    async (slugBook) => {
+      if (!slugBook) return;
+      const updatedLibrary = inLibrary.includes(slugBook)
+        ? inLibrary.filter((slug) => slug !== slugBook)
+        : [...inLibrary, slugBook];
+
+      setLibrary(updatedLibrary);
+
+      try {
+        await AsyncStorage.setItem('inLibrary', JSON.stringify(updatedLibrary));
+      } catch (error) {
+        console.error("Erreur lors de la sauvegarde de la libraie");
+      }
+    },
+    [inLibrary]
+  )
 
   return (
     <View style={styles.container}>
@@ -78,7 +147,12 @@ export default function Catalog() {
             <Text style={styles.infoText}>No books found.</Text>
           }
           renderItem={({ item }) => (
-            <Card title={item.title} slug={item.slug} author={item.author} />
+            <Card title={item.title} slug={item.slug} author={item.author}
+              inLibrary={inLibrary.includes(item.slug)}
+              OnLibrary={() => onLibrary(item.slug)}
+              read={read.includes(item.slug)}
+              OnRead={()=>onRead(item.slug)}
+            />
           )}
         />
       )}
