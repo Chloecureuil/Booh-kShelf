@@ -7,7 +7,8 @@ export default function Card({ title, slug, author, inLibrary, OnLibrary, read, 
   return (
     <Pressable
       style={styles.card}
-      onPress={() => router.push(`/livre/${slug}`)}
+      disabled={!slug}
+      onPress={() => router.push({ pathname: "/livre/[slug]", params: { slug } })}
     >
       <View style={styles.bookInfo}>
         {slug && (
