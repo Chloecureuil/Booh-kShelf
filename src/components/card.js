@@ -6,7 +6,8 @@ export default function Card({ title, slug, author }) {
   return (
     <Pressable
       style={styles.card}
-      onPress={() => router.push(`/livre/${slug}`)}
+      disabled={!slug}
+      onPress={() => router.push({ pathname: "/livre/[slug]", params: { slug } })}
     >
       <View style={styles.bookInfo}>
         {slug && (
@@ -18,7 +19,6 @@ export default function Card({ title, slug, author }) {
         )}
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.author}>{author}</Text>
-
       </View>
     </Pressable>
   );
