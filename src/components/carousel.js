@@ -1,71 +1,47 @@
-import { useRef } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { } from "typescript";
+import { View, Text, FlatList, StyleSheet } from "react-native";
+import Card from "./card";
+import COLORS from "../constants/colors";
 
-export default function Carousel() {
-
-  const trackRef = useRef(null);
-  const handleNext = () => {
-    if (trackRef.current) {
-      trackRef.current.scrollLeft += 400;
-    }
-  };
-
-  const handlePrev = () => {
-    if (trackRef.current) {
-      trackRef.current.scrollLeft -= 400;
-    }
-  };
-
-
-  function updateCarousel() {
-    track.style.transform = `translateX(-${currentIndex * 100}%)`;
-  }
-
-  
+export default function Carousel({ title, books = [] }) {
   return (
-    <SafeAreaView style={styles.container} >
-      <ScrollView style={styles.carousel}
-        ref={trackRef}
+    <View style={styles.section}>
+      <Text style={styles.title}>{title}</Text>
+      <FlatList
+        data={books}
         horizontal
-        pagingEnabled // Colle les cards
-        showsHorizontalScrollIndicator={true} //La barre en bas du carousel
-      >
-        <View style={styles.slide}>
-          <Text>Slide 1</Text>
-        </View>
-        <View style={styles.slide}>
-          <Text>Slide 2</Text>
-        </View>
-        <View style={styles.slide}>
-          <Text>Slide 3</Text>
-        </View>
-      </ScrollView>      
-    </SafeAreaView>
-
-);
+        keyExtractor={(item) => item.slug}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.list}
+        renderItem={({ item }) => (
+          <View style={styles.cardBox}>
+            <Card
+              title={item.title}
+              slug={item.slug}
+              author={item.author}
+            />
+          </View>
+        )}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+  section: {
+    marginTop: 20,
   },
-  carousel: {
-    width: '100%',
+  title: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: COLORS.dark,
+    marginBottom: 10,
+    marginHorizontal: 16,
   },
-  slide: {
-    width: 400, // Largeur d'une slide
-    height: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#eee',
+  list: {
+    paddingHorizontal: 12,
+    gap: 8,
   },
-  button: {
-    padding: 10,
-    backgroundColor: '#ddd',
-    alignItems: 'center',
-  }
+  cardBox: {
+    width: 145,
+  },
 });
