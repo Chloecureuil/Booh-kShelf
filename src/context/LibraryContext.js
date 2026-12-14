@@ -66,6 +66,16 @@ export function LibraryProvider({ children }) {
       [inLibrary]
     );
 
+    const resetLibrary = useCallback(async () => {
+      try {
+        await AsyncStorage.multiRemove(["inLibrary", "read"]);
+        setLibrary([]);
+        setRead([]);
+      } catch (err) {
+        console.error("Erreur lors de la réinitialisation :", err);
+      }
+    }, []);
+
     return (
         <LibraryContext.Provider
           value={{
@@ -75,6 +85,7 @@ export function LibraryProvider({ children }) {
             OnLibrary,
             OnRead,
             reloadStorage,
+            resetLibrary
           }}
         >
           {children}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -8,15 +8,59 @@ import {
   ScrollView,
   StyleSheet,
   Platform,
+  Alert
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import COLORS from "../../constants/colors";
+import { useLibrary } from "../../context/LibraryContext";
+
 
 export default function Account() {
+  const { inLibrary, read, resetLibrary } = useLibrary();
   const [name, setName] = useState("Reader");
   const [newName, setNewName] = useState("");
   const [editing, setEditing] = useState(false);
   const [favorites, setFavorites] = useState([]);
+
+  const libraryCount = inLibrary.length;
+
+  const readCount = useMemo(
+    () => inLibrary.filter((slug) => read.includes(slug)).length,
+    [inLibrary, read]
+  );
+
+  const notReadCount = useMemo(() => inLibrary.filter((slug) => !read.includes(slug)).length,
+    [inLibrary, read]);
+
+  const readingStat = libraryCount === 0 ? 0 : ((readCount / libraryCount) * 100);
+
+  const resetAccount = useCallback(async () => {
+    try {
+      await AsyncStorage.removeItem("username");
+      await resetLibrary();
+      setName("Reader");
+    } catch (err) {
+      console.error("Erreur lors de la réinitialisation :", err);
+    }
+  }, [resetLibrary]);
+
+  const handleLibraryReset = () => {
+    Alert.alert("Delete Library", "Do you really want to delete all the books in your library ?",
+      [{
+        text: "Cancel", style: "cancel"
+      },
+      { text: "I'm sure", style: "destructive", onPress: () => resetLibrary(), },
+      ]);
+  };
+
+  const handleAccountReset = () => {
+    Alert.alert("Delete Account", "Do you really want to delete your account ?",
+      [{
+        text: "Cancel", style: "cancel"
+      },
+      { text: "I'm sure", style: "destructive", onPress: () => resetAccount(), },
+      ]);
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -82,10 +126,20 @@ export default function Account() {
               }}
             >
               <Text style={styles.buttonText}>Edit name</Text>
-            </Pressable>
+              </Pressable>
           </View>
         )}
       </View>
+
+      <Text style={styles.sectionTitle}>Your statistic</Text>
+      <View style={[styles.card, styles.statCard]}>
+        <View style={{alignItems:"center", marginBottom:5}}><Text style={styles.stat}>You've read {readingStat.toFixed(2)}% of your library !</Text></View>
+        <Text style={styles.favAuthor}>That's : </Text>
+        <Text style={styles.favAuthor}> - {libraryCount} of books in your library</Text>
+        <Text style={styles.favAuthor}> - {readCount} happy books already read</Text>
+        <Text style={styles.favAuthor}> - {notReadCount} sad books waiting to be read</Text>
+      </View>
+
 
       <Text style={styles.sectionTitle}>Favorites</Text>
 
@@ -118,6 +172,18 @@ export default function Account() {
           </View>
         ))
       )}
+
+      <Text style={styles.sectionTitle}>Your account</Text>
+      <View style={[styles.card, styles.statCard]}>
+        <Pressable onPress={handleLibraryReset} style={styles.deleteButton}>
+          <Text style={styles.reset}>Delete your library</Text>
+        </Pressable>
+        <Pressable onPress={handleAccountReset} style={styles.deleteButton}>
+          <Text style={styles.reset}>Delete your account</Text>
+        </Pressable>
+      </View>
+
+
     </ScrollView>
   );
 }
@@ -226,6 +292,15 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginHorizontal: 20,
   },
+  statCard: {
+    flexDirection: "column",
+  },
+  stat: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: COLORS.dark,
+    justifyContent:"center"
+  },
   favCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -260,4 +335,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.gray,
   },
+  reset: {
+    fontSize: 14,
+    color: "red",
+    fontWeight:"bold"
+  },
+  deleteButton: {
+  paddingVertical: 8,
+  paddingHorizontal: 16,
+  margin: 5,
+  borderRadius: 12,
+  borderWidth: 1.5,
+  borderColor: COLORS.dark,
+  backgroundColor: "lightgrey"
+  }
 });
