@@ -116,7 +116,6 @@ const styles = StyleSheet.create({
   },
   item: {
     fontSize: 15,
-    // color: COLORS.dark,
     color: "red",
   },
 });
