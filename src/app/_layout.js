@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { StyleSheet, Image, View } from "react-native";
+import { StyleSheet, Image } from "react-native";
 import COLORS from "@/constants/colors";
 
 export default function Layout() {
