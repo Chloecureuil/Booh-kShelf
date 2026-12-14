@@ -1,8 +1,9 @@
+import COLORS from "@/constants/colors";
 import { getBookCover } from "@/services/api";
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
-export default function Card({ title, slug, author }) {
+export default function Card({ title, slug, author, inLibrary, OnLibrary, read, OnRead }) {
   return (
     <Pressable
       style={styles.card}
@@ -19,6 +20,14 @@ export default function Card({ title, slug, author }) {
         )}
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.author}>{author}</Text>
+        <View style={{ marginTop: 5 }}>
+          <Pressable style={styles.button} onPress={OnLibrary}>
+            <Text style={styles.buttonText}>{!inLibrary ? "Add to library" : "Remove from library"}</Text>
+          </Pressable>
+          <Pressable style={styles.button} onPress={OnRead}>
+            <Text style={styles.buttonText}>{read ? "Already Read" : "Not Read"}</Text>
+          </Pressable>
+        </View>
       </View>
     </Pressable>
   );
@@ -59,5 +68,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
     marginTop: 5,
+  },
+  button: {
+    borderRadius: 6,
+    borderColor: COLORS.gray,
+    borderWidth: 2,
+    margin: 3,
+    padding: 2,
+    alignItems: "center",
+  },
+  buttonText: {
+    fontSize:13
   }
 });
