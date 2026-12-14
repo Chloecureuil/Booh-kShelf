@@ -22,7 +22,7 @@ export default function Card({ title, slug, author, inLibrary, OnLibrary, read, 
         <Text style={styles.author}>{author}</Text>
         <View>
           <Pressable style={styles.button} onPress={OnLibrary}>
-            <Text>{!inLibrary ? "Add to library" : "Remove to library"}</Text>
+            <Text>{!inLibrary ? "Add to library" : "Remove from library"}</Text>
           </Pressable>
           <Pressable style={styles.button} onPress={OnRead}>
             <Text>{read ? "Already Read" : "Not Read"}</Text>
@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gray,
     borderWidth: 2,
     margin: 3,
-    alignItems:"center"
+    padding: 2,
+    alignItems: "center",
   }
 });
