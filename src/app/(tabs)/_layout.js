@@ -20,17 +20,17 @@ export default function TabsLayout() {
           color:"white"
         }
       }} />
-      <Tabs.Screen name="library" options={{
-        title: "Library",
-        tabBarIcon: ({ size, focused }) => (
-          <Entypo name="book" size={size} color={focused ? COLORS.icon_active : COLORS.icon} />
-        )
-
-      }} />
       <Tabs.Screen name="catalog" options={{
         title: "Catalog",
         tabBarIcon: ({ size, focused }) => (
           <Feather name="book-open" size={size} color={focused ? COLORS.icon_active : COLORS.icon} />
+        )
+
+      }} />
+      <Tabs.Screen name="library" options={{
+        title: "Library",
+        tabBarIcon: ({ size, focused }) => (
+          <Entypo name="book" size={size} color={focused ? COLORS.icon_active : COLORS.icon} />
         )
 
       }} />
