@@ -1,56 +1,41 @@
-import { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCallback, useMemo, useState,useEffect } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View, Pressable } from "react-native";
 import Card from "../../components/card";
 import { getBookDetails } from "../../services/api";
+import { useLibrary } from "../../context/LibraryContext";
 import COLORS from "../../constants/colors";
 
 export default function Library() {
+  const { inLibrary, read, ready } = useLibrary();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [inLibrary, setLibrary] = useState([]);
-  const [read, setRead] = useState([]);
   const [allBooks, setAllBooks] = useState([]);
   const [readFilter, setReadFilter] = useState(false);
   const [notReadFilter, setNotReadFilter] = useState(false);
   const [allFilter, setAllFilter] = useState(true);
 
 
-  const loadStorageAndBooks = useCallback(async () => {
+  const loadBooks = useCallback(async () => {
       try {
         setLoading(true);
         setError("");
-
-        const [savedLibrary, savedRead] = await Promise.all([
-          AsyncStorage.getItem("inLibrary"),
-          AsyncStorage.getItem("read"),
-        ]);
-
-        const parsedLib = savedLibrary ? JSON.parse(savedLibrary) : [];
-        const parsedRead = savedRead ? JSON.parse(savedRead) : [];
-
-        const safeLib = Array.isArray(parsedLib) ? parsedLib : [];
-        const safeRead = Array.isArray(parsedRead) ? parsedRead : [];
-
-        setLibrary(safeLib);
-        setRead(safeRead);
         const loadedBooks = await Promise.all(
-          safeLib.map(async (slug) => {
+          inLibrary.map(async (slug) => {
             try {
               const detail = await getBookDetails(slug);
-              const authorName =
+              const rawTitle = detail?.title;
+              const rawAuthor =
                 typeof detail?.author === "string"
                   ? detail.author
-                  : detail?.author?.name ?? "";
+                  : detail?.author?.name;
 
               return {
-                slug,
-                title: detail?.title ?? slug,
-                author: authorName,
+                slug: String(slug),
+                title: typeof rawTitle === "string" ? rawTitle : String(slug),
+                author: typeof rawAuthor === "string" ? rawAuthor : "",
               };
             } catch {
-              return { slug, title: slug, author: "" };
+              return { slug: String(slug), title: String(slug), author: "" };
             }
           })
         );
@@ -61,50 +46,11 @@ export default function Library() {
       } finally {
         setLoading(false);
       }
-  }, []);
+  }, [inLibrary, ready]);
 
-    useFocusEffect(
-      useCallback(() => {
-        loadStorageAndBooks();
-      }, [loadStorageAndBooks]),
-    );
-
-  //Books in the Already read/ Not read
-  const onRead = useCallback(
-    async (slugBook) => {
-      if (!slugBook) return;
-      const updatedRead = read.includes(slugBook)
-        ? read.filter((slug) => slug !== slugBook)
-        : [...read, slugBook];
-      setRead(updatedRead);
-
-      try {
-        await AsyncStorage.setItem('read', JSON.stringify(updatedRead));
-      } catch (error) {
-        console.error("Erreur lors de la sauvegarde de read");
-      }
-    },
-    [read]
-  );
-
-  //Books in the library
-  const onLibrary = useCallback(
-    async (slugBook) => {
-      if (!slugBook) return;
-      const updatedLibrary = inLibrary.includes(slugBook)
-        ? inLibrary.filter((slug) => slug !== slugBook)
-        : [...inLibrary, slugBook];
-
-      setLibrary(updatedLibrary);
-
-      try {
-        await AsyncStorage.setItem('inLibrary', JSON.stringify(updatedLibrary));
-      } catch (error) {
-        console.error("Erreur lors de la sauvegarde de la libraie");
-      }
-    },
-    [inLibrary]
-  );
+    useEffect(() => {
+        loadBooks();
+    }, [loadBooks]);
 
   const visibleBooks = useMemo(() => {
       const libraryBooks = allBooks.filter((book) => inLibrary.includes(book.slug));
@@ -115,7 +61,7 @@ export default function Library() {
         return libraryBooks.filter((book) => !read.includes(book.slug));
       }
       return libraryBooks;
-    }, [allBooks, inLibrary, read, readFilter, notReadFilter]);
+    }, [allBooks, inLibrary, read, readFilter, notReadFilter, allFilter]);
 
 
   return (
@@ -153,10 +99,6 @@ export default function Library() {
               title={item.title}
               slug={item.slug}
               author={item.author}
-              inLibrary={inLibrary.includes(item.slug)}
-              OnLibrary={() => onLibrary(item.slug)}
-              read={read.includes(item.slug)}
-              OnRead={() => onRead(item.slug)}
             />
           )}
         />
