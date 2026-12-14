@@ -2,6 +2,7 @@ import { getBookCover, getBookDetails } from "@/services/api";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import COLORS from "../../constants/colors";
 
 export default function BookDetails() {
   const { slug } = useLocalSearchParams();
@@ -39,6 +40,12 @@ export default function BookDetails() {
           />
         <Text style={styles.title}>{title}</Text>
         {author ? <Text style={styles.author}>{author}</Text> : null}
+        {detail?.score?.value != null && (
+          <Text style={styles.note}>
+            Note : {detail.score.value}/{detail.score.scale}
+            {detail.score.ratings != null ? ` (${detail.score.ratings} avis)` : ""}
+          </Text>
+        )}
         <Pressable onPress={() => router.back()}>
           <Text style={styles.bouton}>Back to Home</Text>
         </Pressable>
@@ -55,39 +62,45 @@ const styles = StyleSheet.create({
     padding: 16,
     margin: 20,
     borderWidth: 2,
-    borderColor: "black",
+    borderColor: COLORS.dark,
   },
   title: {
     fontSize: 17,
     fontWeight: "bold",
-    color : "black"
+    color: COLORS.dark,
   },
   author: {
     fontSize: 13,
     color: "#666",
     marginBottom: 8,
   },
+  note : {
+    fontSize: 13,
+    color: "black",
+    marginBottom: 8,
+  },
   bouton: {
     alignSelf: "flex-start",
-    backgroundColor: "#3B5BDB",
+    backgroundColor: COLORS.primary,
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 20,
-    color: "white"
+    color: "white",
+    borderColor: COLORS.dark,
   },
   ecran: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F2F2F7"
+    backgroundColor: COLORS.background,
   },
   carte: {
+    backgroundColor: COLORS.card,
     width: "75%",
     height: "75%",
     margin:200,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "white",
     borderRadius: 16,
     padding: 16,
     borderWidth: 2,
