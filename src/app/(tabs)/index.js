@@ -124,10 +124,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.layout,
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    paddingTop: 8,
+    backgroundColor: COLORS.primary,
+    padding: 16,
+    paddingBottom: 6,
+    borderBottomWidth: 1.5,
+    borderBottomColor: COLORS.dark,
   },
   center: {
     flex: 1,

@@ -1,5 +1,4 @@
 import { Tabs } from "expo-router";
-import { StyleSheet} from "react-native";
 import Feather from '@expo/vector-icons/Feather';
 import Entypo from '@expo/vector-icons/Entypo';
 import EvilIcons from '@expo/vector-icons/EvilIcons';
@@ -7,8 +6,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import COLORS from "../../constants/colors";
 
 export default function TabsLayout() {
-  const colorI = ["white", "brown"];
-
   return (
   <Tabs screenOptions={{headerShown:false, tabBarActiveBackgroundColor: COLORS.icon, tabBarInactiveBackgroundColor:COLORS.layout}}>
       <Tabs.Screen name="index" options={{
