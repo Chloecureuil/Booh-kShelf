@@ -2,8 +2,13 @@ import COLORS from "@/constants/colors";
 import { getBookCover } from "@/services/api";
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useLibrary } from "../context/LibraryContext";
 
-export default function Card({ title, slug, author, inLibrary, OnLibrary, read, OnRead }) {
+export default function Card({ title, slug, author }) {
+  const { inLibrary, read, OnLibrary, OnRead } = useLibrary();
+
+    const isInLibrary = inLibrary.includes(slug);
+    const isRead = read.includes(slug);
   return (
     <Pressable
       style={styles.card}
@@ -18,14 +23,14 @@ export default function Card({ title, slug, author, inLibrary, OnLibrary, read, 
             resizeMode="cover"
           />
         )}
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.author}>{author}</Text>
+        <Text style={styles.title}>{typeof title==="string"? title : ""}</Text>
+        <Text style={styles.author}>{typeof author==="string"?author:""}</Text>
         <View style={{ marginTop: 5 }}>
-          <Pressable style={styles.button} onPress={OnLibrary}>
-            <Text style={styles.buttonText}>{!inLibrary ? "Add to library" : "Remove from library"}</Text>
+          <Pressable style={styles.button} onPress={()=>OnLibrary(slug)}>
+            <Text style={styles.buttonText}>{!isInLibrary ? "Add to library" : "Remove from library"}</Text>
           </Pressable>
-          <Pressable style={styles.button} onPress={OnRead}>
-            <Text style={styles.buttonText}>{read ? "Already Read" : "Not Read"}</Text>
+          <Pressable style={styles.button} onPress={()=>OnRead(slug)}>
+            <Text style={styles.buttonText}>{isRead ? "Already Read" : "Not Read"}</Text>
           </Pressable>
         </View>
       </View>
